@@ -94,9 +94,7 @@ VocalChain::Params PresetEngine::fromText (const juce::String& text)
     if (s.contains ("громк")|| s.contains ("louder"))   { p.compAmount = 0.75f; p.outputGain = 0.65f; }
     if (s.contains ("тих")  || s.contains ("quieter"))  p.outputGain = 0.35f;
 
-    for (auto& v : { &p.lowCut, &p.deEssAmount, &p.compAmount, &p.satDrive,
-                     &p.airGain, &p.width, &p.delayMix, &p.reverbMix, &p.outputGain })
-        v = juce::jlimit (0.0f, 1.0f, v);
-
-    return p;
-}
+       float* ptrs[] = { &p.lowCut, &p.deEssAmount, &p.compAmount, &p.satDrive,
+                      &p.airGain, &p.width, &p.delayMix, &p.reverbMix, &p.outputGain };
+    for (auto* v : ptrs)
+        *v = juce::jlimit (0.0f, 1.0f, *v);
