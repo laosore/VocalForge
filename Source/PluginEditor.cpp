@@ -66,18 +66,14 @@ void VocalForgeEditor::rebuildSliders()
         ps->label.setJustificationType (juce::Justification::centredRight);
         addAndMakeVisible (ps->label);
 
-        ps->slider.setRange (0.0, 1.0, 0.001);
-        ps->slider.setSliderStyle (juce::Slider::LinearHorizontal);
-        ps->slider.setTextBoxStyle (juce::Slider::TextBoxRight, false, 50, 18);
-        ps->slider.onValueChange = [&]()
+                auto* raw = ps.get();
+        ps->slider.onValueChange = [raw]()
         {
-            ps->setter ((float) ps->slider.getValue());
+            raw->setter ((float) raw->slider.getValue());
         };
         addAndMakeVisible (ps->slider);
 
         sliders.push_back (std::move (ps));
-    }
-
     syncSlidersFromChain();
 }
 
