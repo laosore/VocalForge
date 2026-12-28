@@ -81,7 +81,6 @@ VocalChain::Params PresetEngine::fromText (const juce::String& text)
 
     auto s = text.toLowerCase();
 
-    // Модификаторы поверх пресета
     if (s.contains ("ревер") || s.contains ("reverb"))  p.reverbMix = juce::jmin (1.0f, p.reverbMix + 0.25f);
     if (s.contains ("меньше ревер") || s.contains ("less reverb")) p.reverbMix = juce::jmax (0.0f, p.reverbMix - 0.20f);
     if (s.contains ("диле") || s.contains ("delay"))    p.delayMix = juce::jmin (1.0f, p.delayMix + 0.20f);
@@ -94,7 +93,12 @@ VocalChain::Params PresetEngine::fromText (const juce::String& text)
     if (s.contains ("громк")|| s.contains ("louder"))   { p.compAmount = 0.75f; p.outputGain = 0.65f; }
     if (s.contains ("тих")  || s.contains ("quieter"))  p.outputGain = 0.35f;
 
-       float* ptrs[] = { &p.lowCut, &p.deEssAmount, &p.compAmount, &p.satDrive,
-                      &p.airGain, &p.width, &p.delayMix, &p.reverbMix, &p.outputGain };
+    float* ptrs[] = {
+        &p.lowCut, &p.deEssAmount, &p.compAmount, &p.satDrive,
+        &p.airGain, &p.width, &p.delayMix, &p.reverbMix, &p.outputGain
+    };
     for (auto* v : ptrs)
         *v = juce::jlimit (0.0f, 1.0f, *v);
+
+    return p;
+}
