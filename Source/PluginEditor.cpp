@@ -6,7 +6,6 @@ VocalForgeEditor::VocalForgeEditor (VocalForgeProcessor& p)
 {
     setSize (560, 620);
 
-    // Presets
     int pid = 1;
     for (auto& pr : PresetEngine::all())
         presetBox.addItem (pr.name, pid++);
@@ -17,7 +16,6 @@ VocalForgeEditor::VocalForgeEditor (VocalForgeProcessor& p)
     };
     addAndMakeVisible (presetBox);
 
-    // Prompt
     promptInput.setMultiLine (false);
     promptInput.setReturnKeyStartsNewLine (false);
     promptInput.onReturnKey = [this] { applyPrompt(); };
@@ -42,17 +40,23 @@ VocalForgeEditor::VocalForgeEditor (VocalForgeProcessor& p)
 
 void VocalForgeEditor::rebuildSliders()
 {
-    struct Def { const char* name; std::function<void(float)> s; std::function<float()> g; };
+    struct Def
+    {
+        const char* name;
+        std::function<void(float)> s;
+        std::function<float()> g;
+    };
+
     std::vector<Def> defs = {
-        { "Low Cut",    [this](float v){ proc.chain.params.lowCut      = v; }, [this]{ return proc.chain.params.lowCut; } },
-        { "De-Ess",     [this](float v){ proc.chain.params.deEssAmount = v; }, [this]{ return proc.chain.params.deEssAmount; } },
-        { "Comp",       [this](float v){ proc.chain.params.compAmount  = v; }, [this]{ return proc.chain.params.compAmount; } },
-        { "Saturate",   [this](float v){ proc.chain.params.satDrive    = v; }, [this]{ return proc.chain.params.satDrive; } },
-        { "Air",        [this](float v){ proc.chain.params.airGain     = v; }, [this]{ return proc.chain.params.airGain; } },
-        { "Width",      [this](float v){ proc.chain.params.width       = v; }, [this]{ return proc.chain.params.width; } },
-        { "Delay",      [this](float v){ proc.chain.params.delayMix    = v; }, [this]{ return proc.chain.params.delayMix; } },
-        { "Reverb",     [this](float v){ proc.chain.params.reverbMix   = v; }, [this]{ return proc.chain.params.reverbMix; } },
-        { "Output",     [this](float v){ proc.chain.params.outputGain  = v; }, [this]{ return proc.chain.params.outputGain; } },
+        { "Low Cut",  [this](float v){ proc.chain.params.lowCut      = v; }, [this]{ return proc.chain.params.lowCut; } },
+        { "De-Ess",   [this](float v){ proc.chain.params.deEssAmount = v; }, [this]{ return proc.chain.params.deEssAmount; } },
+        { "Comp",     [this](float v){ proc.chain.params.compAmount  = v; }, [this]{ return proc.chain.params.compAmount; } },
+        { "Saturate", [this](float v){ proc.chain.params.satDrive    = v; }, [this]{ return proc.chain.params.satDrive; } },
+        { "Air",      [this](float v){ proc.chain.params.airGain     = v; }, [this]{ return proc.chain.params.airGain; } },
+        { "Width",    [this](float v){ proc.chain.params.width       = v; }, [this]{ return proc.chain.params.width; } },
+        { "Delay",    [this](float v){ proc.chain.params.delayMix    = v; }, [this]{ return proc.chain.params.delayMix; } },
+        { "Reverb",   [this](float v){ proc.chain.params.reverbMix   = v; }, [this]{ return proc.chain.params.reverbMix; } },
+        { "Output",   [this](float v){ proc.chain.params.outputGain  = v; }, [this]{ return proc.chain.params.outputGain; } }
     };
 
     for (auto& d : defs)
@@ -66,14 +70,20 @@ void VocalForgeEditor::rebuildSliders()
         ps->label.setJustificationType (juce::Justification::centredRight);
         addAndMakeVisible (ps->label);
 
-                auto* raw = ps.get();
+        ps->slider.setRange (0.0, 1.0, 0.001);
+        ps->slider.setSliderStyle (juce::Slider::LinearHorizontal);
+        ps->slider.setTextBoxStyle (juce::Slider::TextBoxRight, false, 50, 18);
+
+        auto* raw = ps.get();
         ps->slider.onValueChange = [raw]()
         {
             raw->setter ((float) raw->slider.getValue());
         };
-        addAndMakeVisible (ps->slider);
 
+        addAndMakeVisible (ps->slider);
         sliders.push_back (std::move (ps));
+    }
+
     syncSlidersFromChain();
 }
 
@@ -89,6 +99,7 @@ void VocalForgeEditor::applyPreset (const juce::String& name)
 {
     int idx = PresetEngine::indexByName (name);
     if (idx < 0) return;
+
     proc.chain.params = PresetEngine::all()[idx].params;
     syncSlidersFromChain();
     statusLabel.setText ("Preset: " + name, juce::dontSendNotification);
@@ -119,19 +130,16 @@ void VocalForgeEditor::resized()
 {
     auto r = getLocalBounds().reduced (10);
 
-    // Верхняя панель
     auto top = r.removeFromTop (30);
     presetBox.setBounds (top.removeFromLeft (200));
     statusLabel.setBounds (top.reduced (10, 0));
 
-    // Строка промта
     r.removeFromTop (6);
     auto promptRow = r.removeFromTop (30);
     applyTextBtn.setBounds (promptRow.removeFromRight (100));
     resetBtn.setBounds (promptRow.removeFromRight (70).reduced (4, 0));
     promptInput.setBounds (promptRow);
 
-    // Слайдеры
     r.removeFromTop (10);
     int rowH = 32;
     for (auto& s : sliders)
