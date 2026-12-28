@@ -50,3 +50,7 @@ target_compile_definitions(VocalForge PUBLIC
     JUCE_STANDALONE_APPLICATION=0
     JucePlugin_Enable_ARA=0
 )
+
+if(MSVC)
+    target_compile_options(VocalForge PRIVATE /utf-8)
+endif()
