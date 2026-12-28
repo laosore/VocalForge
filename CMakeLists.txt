@@ -34,17 +34,19 @@ target_sources(VocalForge PRIVATE
     Source/PresetEngine.cpp
 )
 
-target_compile_definitions(VocalForge PUBLIC
-    JUCE_WEB_BROWSER=0
-    JUCE_USE_CURL=0
-    JUCE_STANDALONE_APPLICATION=0
-    JucePlugin_Enable_ARA=0
-)
-
 target_link_libraries(VocalForge PRIVATE
     juce::juce_audio_utils
     juce::juce_dsp
     juce::juce_recommended_config_flags
     juce::juce_recommended_lto_flags
     juce::juce_recommended_warning_flags
+)
+
+juce_generate_juce_header(VocalForge)
+
+target_compile_definitions(VocalForge PUBLIC
+    JUCE_WEB_BROWSER=0
+    JUCE_USE_CURL=0
+    JUCE_STANDALONE_APPLICATION=0
+    JucePlugin_Enable_ARA=0
 )
